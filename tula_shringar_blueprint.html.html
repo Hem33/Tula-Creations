@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tula Shringar — Omnichannel 3D Jewelry Platform Blueprint</title>
+    <style>
+        :root {
+            --primary: #7A1C1C; /* Royal Maroon */
+            --accent: #D4AF37;  /* Antique Gold */
+            --bg: #FAF7F2;      /* Warm Ivory */
+            --text: #2C2420;
+            --card: #FFFFFF;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 2rem;
+        }
+        .container { max-width: 1100px; margin: auto; }
+        header {
+            background: linear-gradient(135deg, var(--primary), #4A0E0E);
+            color: #FFF;
+            padding: 2.5rem;
+            border-radius: 12px;
+            border-bottom: 4px solid var(--accent);
+            margin-bottom: 2rem;
+        }
+        header h1 { margin: 0; font-size: 2.2rem; letter-spacing: 1px; }
+        header p { color: #F3E5AB; margin-top: 0.5rem; }
+        .card {
+            background: var(--card);
+            padding: 1.8rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 1.8rem;
+            border-left: 4px solid var(--accent);
+        }
+        h2 { color: var(--primary); margin-top: 0; border-bottom: 1px solid #EEE; padding-bottom: 0.5rem; }
+        h3 { color: #5C4033; }
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        th, td { border: 1px solid #E0D6CC; padding: 12px; text-align: left; }
+        th { background-color: var(--primary); color: white; }
+        tr:nth-child(even) { background-color: #FDFBF7; }
+        .flow-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+        .step {
+            flex: 1 1 200px;
+            background: #FFF9EB;
+            border: 1px solid var(--accent);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .step strong { display: block; color: var(--primary); margin-bottom: 0.4rem; }
+        code { background: #F0EAE1; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>TULA SHRINGAR — System Architecture & Implementation Plan</h1>
+        <p>Client: Tejal Patel | Model: Omnichannel (Online E-Commerce + Home Boutique POS) with Interactive 3D Showcase</p>
+    </header>
+
+    <div class="card">
+        <h2>1. Omnichannel Business Flow (Online + Home Boutique)</h2>
+        <p>Designed to prevent double-selling when an item is sold physically at home while listed on the website.</p>
+        <div class="flow-box">
+            <div class="step"><strong>1. Unified Catalog</strong>Tejal adds Jewelry once (Photos, 3D Model <code>.glb</code>, Weight, Purity, Making Charges, Stock).</div>
+            <div class="step"><strong>2. Dual Channel Sync</strong>Single SQLite/PostgreSQL database serves both the Online Storefront and Home POS Portal.</div>
+            <div class="step"><strong>3. Online Order</strong>Customer inspects in 3D &rarr; Adds to Cart &rarr; Checkout (UPI/Card/COD) &rarr; Auto-deducts Stock.</div>
+            <div class="step"><strong>4. Home Walk-in / POS</strong>Tejal opens Admin POS &rarr; Selects item &rarr; Applies custom discount &rarr; Generates GST/Non-GST Bill &rarr; Auto-deducts Stock.</div>
+            <div class="step"><strong>5. Home Try-On Booking</strong>Local buyers book a home visit slot for shortlisted pieces; stock is temporarily reserved.</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>2. Recommended Technical Stack</h2>
+        <ul>
+            <li><strong>Frontend:</strong> HTML5, Tailwind CSS, Vanilla JS / React, and Google's <code>&lt;model-viewer&gt;</code> + <code>Three.js</code> (lightweight, mobile-friendly 3D rotation, zoom, and AR "Try On" support).</li>
+            <li><strong>Backend:</strong> Node.js (Express) or Python (FastAPI) with REST APIs.</li>
+            <li><strong>Database:</strong> SQLite (for zero-config local/initial deployment) easily upgradable to PostgreSQL.</li>
+            <li><strong>3D Asset Strategy:</strong> Support <code>.glb</code> / <code>.gltf</code> 3D files + automatic fallback to an interactive 360-degree pseudo-3D image/tilt viewer if Tejal only has standard photos of a piece.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>3. Phase-Wise Development, Testing & Deployment Plan</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Phase</th>
+                    <th>Deliverables & Features</th>
+                    <th>Testing & Verification</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Phase 1: Core Architecture & 3D UI</strong></td>
+                    <td>Luxury storefront theme (Maroon, Gold, Ivory), Hero section with floating 3D jewelry centerpiece, Product Catalog with <code>&lt;model-viewer&gt;</code> 360° interactive cards.</td>
+                    <td>Verify 60fps 3D rendering on mobile & desktop browsers; test touch rotation and zoom.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase 2: Inventory & Admin CMS</strong></td>
+                    <td>Secure Admin Dashboard for Tejal: Add/Edit/Delete jewelry, upload 2D images + <code>.glb</code> 3D files, set SKU, category (Necklaces, Earrings, Bangles, Bridal), price, and stock count.</td>
+                    <td>Upload test SKU with 3D model; verify immediate appearance on storefront and accurate stock badge ("Only 1 Left", "Out of Stock").</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase 3: Online Cart & Home Appointment</strong></td>
+                    <td>Shopping cart, online checkout flow, WhatsApp order inquiry integration, and "Book Home Visit / Video Call" scheduler.</td>
+                    <td>Complete end-to-end test checkout; confirm inventory decrements by 1 and order logs in Admin panel.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase 4: Offline Home POS & Billing</strong></td>
+                    <td>Dedicated "Quick Offline Sale (POS)" tab in Admin for walk-in home customers: quick search by SKU/name, custom negotiation discount, customer phone/name capture, printable invoice, and instant stock sync.</td>
+                    <td>Simulate concurrent online & offline sale of last remaining item; verify system prevents overselling.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase 5: QA, Security & Deployment</strong></td>
+                    <td>Automated API tests, image/3D compression, SSL setup, deployment on Render/Railway/Vercel + custom domain (<code>tulashringar.com</code>).</td>
+                    <td>Run automated Playwright/browser verification tests in Antigravity before going live.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

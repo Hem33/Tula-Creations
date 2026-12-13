@@ -1,0 +1,4 @@
+node_modules/
+.env
+*.log
+tula_shringar.db

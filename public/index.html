@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tula Shringar — Haute Indian Heritage Jewelry &amp; 3D Atelier by Tejal Patel</title>
+
+  <!-- PWA Configuration -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1C1917" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tula Shringar" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+
+  <!-- Typography: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#1C1917',
+            'obsidian-soft': '#2E2925',
+            emeraldDeep: '#133B33',
+            gold: '#C59B43',
+            champagne: '#F4ECE0',
+            ivory: '#FAF8F4',
+            charcoal: '#26221F',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Google <model-viewer> & Three.js -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js"></script>
+
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-ivory text-charcoal min-h-screen flex flex-col">
+  <!-- Top Boutique Announcement Bar -->
+  <div class="bg-obsidian text-champagne text-xs sm:text-sm py-2 px-4 text-center tracking-wide border-b border-gold/40">
+    <span>Curated by <strong class="text-white">Tejal Patel</strong></span>
+    <span class="mx-2 text-gold">&bull;</span>
+    <span>Live Omnichannel Studio Inventory</span>
+    <span class="mx-2 text-gold hidden sm:inline">&bull;</span>
+    <span class="hidden sm:inline">Private Home Boutique &amp; Live Video Appointments</span>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-gold/30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-full bg-obsidian border border-gold flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+          <span class="font-serif text-gold text-xl font-bold tracking-tight">TS</span>
+        </div>
+        <div>
+          <span class="font-serif text-xl sm:text-2xl font-bold text-obsidian tracking-wide block leading-none">
+            Tula Shringar
+          </span>
+          <span class="text-[11px] uppercase tracking-[0.25em] text-charcoal/65 font-medium">
+            By Tejal Patel
+          </span>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-charcoal/85">
+        <a href="#collection" class="hover:text-gold transition">Collection</a>
+        <a href="#hero3d" class="hover:text-gold transition">3D Atelier</a>
+        <a href="#appointment" class="hover:text-gold transition">Home Boutique</a>
+        <button id="navMyOrdersBtn" type="button" class="hover:text-gold transition">My Orders</button>
+        <a href="/admin" class="px-3.5 py-1.5 rounded-full border border-obsidian/25 text-obsidian hover:bg-obsidian hover:text-white transition">
+          Admin &amp; POS
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          id="installPwaBtn"
+          type="button"
+          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-champagne border border-gold/60 text-obsidian text-xs font-bold hover:bg-gold/30 transition"
+        >
+          Install App
+        </button>
+        <button
+          id="openAuthModalBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full border border-gold/60 bg-ivory hover:bg-champagne/50 text-obsidian text-xs sm:text-sm font-semibold transition"
+        >
+          <span id="authHeaderLabel">Sign In / Register</span>
+        </button>
+        <button
+          id="openCartBtn"
+          type="button"
+          class="relative inline-flex items-center gap-2 bg-obsidian hover:bg-obsidian-soft text-white px-3.5 sm:px-4 py-2.5 rounded-full text-sm font-semibold shadow-sm transition"
+        >
+          <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span class="hidden sm:inline">Bag</span>
+          <span
+            id="cartBadge"
+            class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-gold text-obsidian text-xs font-bold"
+          >
+            0
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section: Luminous Cartier / Tanishq Champagne Atelier + Obsidian 3D Vitrine -->
+  <section id="hero3d" class="relative overflow-hidden atelier-hero-gradient text-charcoal border-b border-gold/40">
+    <canvas id="heroParticlesCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid lg:grid-cols-12 gap-10 items-center">
+      <!-- Editorial Copy -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 border border-gold/50 text-charcoal text-xs uppercase tracking-[0.22em] shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-gold"></span>
+          Haute Indian Heritage Atelier
+        </div>
+        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight text-obsidian">
+          Timeless Royal Grace,
+          <span class="gold-text-gradient italic block mt-1">Sculpted in 360° Radiance.</span>
+        </h1>
+        <p class="text-charcoal/75 text-base sm:text-lg max-w-xl leading-relaxed">
+          Experience museum-grade Kundan, Polki, and 22K antique gold craftsmanship in interactive 3D—seamlessly synchronized between our online salon and Tejal Patel’s private home boutique.
+        </p>
+
+        <div class="flex flex-wrap gap-4 pt-2">
+          <a
+            href="#collection"
+            class="px-7 py-3.5 rounded-full bg-obsidian hover:bg-obsidian-soft text-white font-semibold text-sm tracking-wide shadow-md transition transform hover:-translate-y-0.5"
+          >
+            Explore Jewelry Collection
+          </a>
+          <a
+            href="#appointment"
+            class="px-7 py-3.5 rounded-full border border-obsidian/30 bg-white/75 hover:bg-white text-obsidian font-semibold text-sm tracking-wide transition shadow-sm"
+          >
+            Book Private Studio / Video Call
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 pt-6 border-t border-gold/30 max-w-lg text-xs sm:text-sm">
+          <div>
+            <p class="text-obsidian font-serif text-xl font-bold">360° 3D</p>
+            <p class="text-charcoal/65">Interactive Inspection</p>
+          </div>
+          <div>
+            <p class="text-obsidian font-serif text-xl font-bold">Live Sync</p>
+            <p class="text-charcoal/65">Online &amp; Boutique Stock</p>
+          </div>
+          <div>
+            <p class="text-obsidian font-serif text-xl font-bold">Bespoke</p>
+            <p class="text-charcoal/65">Private Styling Visits</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Jewelry Centerpiece inside Obsidian Velvet Vitrine -->
+      <div class="lg:col-span-6 min-w-0 w-full">
+        <div class="relative rounded-3xl obsidian-vitrine border border-gold/60 p-4 sm:p-6 shadow-2xl text-white min-w-0 w-full overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-champagne/90 mb-3">
+            <span class="uppercase tracking-[0.2em] font-semibold text-gold">3D Boutique Vitrine</span>
+            <span id="heroInteractionHint" class="px-2.5 py-0.5 rounded-full bg-white/10 border border-gold/40 text-champagne">
+              Drag to Rotate &bull; Scroll to Zoom
+            </span>
+          </div>
+
+          <!-- Select Item from Live Catalogue (contained cleanly inside box) -->
+          <div class="mb-3 flex flex-col sm:flex-row sm:items-center gap-2 bg-white/5 border border-gold/30 rounded-2xl p-2.5 min-w-0 w-full overflow-hidden">
+            <label for="heroCatalogSelect" class="text-[11px] uppercase tracking-wider text-gold font-semibold whitespace-nowrap px-1 shrink-0">
+              Catalogue Preview:
+            </label>
+            <div class="flex items-center gap-2 flex-1 min-w-0 w-full">
+              <select
+                id="heroCatalogSelect"
+                class="w-full min-w-0 max-w-full truncate bg-obsidian text-champagne border border-gold/40 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-gold/50"
+              >
+                <option value="preset:/uploads/models/royal-kundan-ring.glb">Loading catalogue items...</option>
+              </select>
+              <button
+                id="heroInspectBtn"
+                type="button"
+                class="hidden shrink-0 px-3 py-1.5 rounded-xl bg-gold hover:bg-amber-300 text-obsidian text-xs font-bold whitespace-nowrap transition"
+              >
+                Inspect
+              </button>
+            </div>
+          </div>
+
+          <div id="heroVitrineStage" class="h-[320px] sm:h-[370px] w-full rounded-2xl relative overflow-hidden">
+            <model-viewer
+              id="heroModelViewer"
+              src="/uploads/models/royal-kundan-ring.glb"
+              alt="Tula Shringar 3D Royal Kundan Ring"
+              auto-rotate
+              auto-rotate-delay="0"
+              rotation-per-second="22deg"
+              camera-controls
+              shadow-intensity="1.15"
+              shadow-softness="0.8"
+              environment-image="neutral"
+              exposure="1.25"
+              tone-mapping="aces"
+              class="w-full h-full"
+            ></model-viewer>
+
+            <div id="heroTiltStage" data-zoom="1.08" class="tilt-3d-stage is-3d-active hidden w-full h-full rounded-2xl bg-obsidian">
+              <div class="tilt-3d-inner">
+                <img id="heroTiltImg" src="" alt="Catalogue Preview" />
+              </div>
+              <div class="tilt-3d-sheen"></div>
+            </div>
+          </div>
+
+          <!-- Selected Catalogue Meta Bar -->
+          <div id="heroSelectedMeta" class="hidden mt-3 px-3.5 py-2 rounded-xl bg-white/10 border border-gold/30 flex items-center justify-between gap-3 text-xs">
+            <div class="min-w-0">
+              <p id="heroMetaTitle" class="font-serif font-bold text-white truncate"></p>
+              <p id="heroMetaSub" class="text-[11px] text-champagne/80 truncate"></p>
+            </div>
+            <span id="heroMetaPrice" class="font-bold text-gold whitespace-nowrap"></span>
+          </div>
+
+          <!-- Quick Showcase Presets -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-2" id="heroModelSwitcher">
+              <button
+                type="button"
+                data-model="/uploads/models/royal-kundan-ring.glb"
+                class="hero-model-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gold text-obsidian shadow transition"
+              >
+                Royal Kundan Ring
+              </button>
+              <button
+                type="button"
+                data-model="/uploads/models/bridal-choker.glb"
+                class="hero-model-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-champagne hover:bg-white/20 transition"
+              >
+                Bridal Polki Choker
+              </button>
+              <button
+                type="button"
+                data-model="/uploads/models/kundan-bangle.glb"
+                class="hero-model-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-champagne hover:bg-white/20 transition"
+              >
+                Meenakari Kada
+              </button>
+              <button
+                type="button"
+                data-model="https://modelviewer.dev/shared-assets/models/glTF-Sample-Assets/Models/ChronographWatch/glTF-Binary/ChronographWatch.glb"
+                class="hero-model-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-champagne hover:bg-white/20 transition"
+                title="Public Khronos Sample Asset"
+              >
+                Khronos Metallic Sample
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Storefront Catalog Section -->
+  <main id="collection" class="flex-1 ivory-pattern py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs uppercase tracking-[0.25em] text-gold font-bold">Curated Salon</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-obsidian mt-1">
+            The Tula Shringar Collection
+          </h2>
+          <p class="text-sm text-charcoal/70 mt-1">
+            Every creation reflects live studio stock. Toggle <strong>View in 3D</strong> to inspect craftsmanship from every angle.
+          </p>
+        </div>
+        <div id="catalogCount" class="text-sm font-medium text-obsidian bg-white px-4 py-2 rounded-full border border-gold/40 shadow-sm self-start md:self-auto">
+          Loading collection...
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="bg-white rounded-2xl border border-gold/30 p-4 sm:p-5 shadow-sm mb-8 space-y-4">
+        <div class="flex flex-wrap gap-2" id="categoryFilterBar">
+          <button type="button" data-category="All" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-obsidian text-white shadow-sm transition">
+            All Jewelry
+          </button>
+          <button type="button" data-category="Necklaces" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-champagne/60 text-charcoal hover:bg-gold/25 transition">
+            Necklaces
+          </button>
+          <button type="button" data-category="Earrings" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-champagne/60 text-charcoal hover:bg-gold/25 transition">
+            Earrings
+          </button>
+          <button type="button" data-category="Bangles" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-champagne/60 text-charcoal hover:bg-gold/25 transition">
+            Bangles
+          </button>
+          <button type="button" data-category="Rings" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-champagne/60 text-charcoal hover:bg-gold/25 transition">
+            Rings
+          </button>
+          <button type="button" data-category="Bridal Sets" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-champagne/60 text-charcoal hover:bg-gold/25 transition">
+            Bridal Sets
+          </button>
+          <button type="button" data-category="Anklets" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-champagne/60 text-charcoal hover:bg-gold/25 transition">
+            Anklets
+          </button>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-3 pt-2 border-t border-ivory">
+          <div>
+            <label for="searchInput" class="block text-xs font-semibold text-charcoal/70 mb-1">Search Piece or SKU</label>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="e.g. Kundan, Polki, TS-NCK-001..."
+              class="w-full px-3.5 py-2 rounded-xl border border-gold/40 bg-ivory/60 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50"
+            />
+          </div>
+          <div>
+            <label for="priceRangeFilter" class="block text-xs font-semibold text-charcoal/70 mb-1">Price Range (INR)</label>
+            <select
+              id="priceRangeFilter"
+              class="w-full px-3.5 py-2 rounded-xl border border-gold/40 bg-ivory/60 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50"
+            >
+              <option value="all">All Prices</option>
+              <option value="0-15000">Under ₹15,000</option>
+              <option value="15000-30000">₹15,000 – ₹30,000</option>
+              <option value="30000-999999">Above ₹30,000</option>
+            </select>
+          </div>
+          <div>
+            <label for="availabilityFilter" class="block text-xs font-semibold text-charcoal/70 mb-1">Availability</label>
+            <select
+              id="availabilityFilter"
+              class="w-full px-3.5 py-2 rounded-xl border border-gold/40 bg-ivory/60 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50"
+            >
+              <option value="all">All Availability</option>
+              <option value="in_stock">In Stock (Ready to Ship)</option>
+              <option value="made_to_order">Made to Order</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="productGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+    </div>
+
+    <!-- Home Boutique Appointment / Live Video Call Booking -->
+    <section id="appointment" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20">
+      <div class="rounded-3xl bg-white border border-gold/40 shadow-xl overflow-hidden grid lg:grid-cols-12">
+        <div class="lg:col-span-5 obsidian-vitrine text-white p-8 sm:p-10 flex flex-col justify-between border-r border-gold/25">
+          <div class="space-y-4">
+            <span class="inline-block text-xs uppercase tracking-[0.24em] text-gold font-semibold">
+              Private Salon Consultation
+            </span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold leading-tight">
+              Home Boutique Visit or Live Video Try-On
+            </h2>
+            <p class="text-champagne/80 text-sm leading-relaxed">
+              Shortlist up to <strong class="text-white">3 heirloom pieces</strong> to examine up close at Tejal Patel’s private home studio or via a dedicated WhatsApp/Zoom live showcase.
+            </p>
+          </div>
+
+          <div class="mt-8 space-y-3 bg-white/5 rounded-2xl p-4 border border-gold/30">
+            <div class="flex items-center justify-between">
+              <span class="text-xs uppercase tracking-wider text-gold font-semibold">
+                Your Shortlisted Pieces (<span id="shortlistCount">0</span>/3)
+              </span>
+              <button
+                type="button"
+                id="clearShortlistBtn"
+                class="text-xs text-champagne hover:underline"
+              >
+                Clear
+              </button>
+            </div>
+            <div id="shortlistPreview" class="space-y-2 text-xs text-champagne/90">
+              <p class="italic text-champagne/65">Select up to 3 pieces from the catalog or below.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 p-8 sm:p-10">
+          <form id="appointmentForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-charcoal/70 mb-2">
+                Select Pieces to Preview (Max 3)
+              </label>
+              <div id="appointmentItemPicker" class="grid sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto p-2 rounded-xl bg-ivory border border-gold/30"></div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-charcoal/80 mb-1">Consultation Mode</label>
+                <select
+                  id="aptVisitType"
+                  required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-ivory/50 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50"
+                >
+                  <option value="Home Studio Visit">Home Studio Visit (In-Person)</option>
+                  <option value="Live Video Call">Live Video Call (WhatsApp / Zoom)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-charcoal/80 mb-1">Preferred Date</label>
+                <input
+                  id="aptDate"
+                  type="date"
+                  required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-ivory/50 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50"
+                />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-charcoal/80 mb-1">Time Slot</label>
+                <select
+                  id="aptTimeSlot"
+                  required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-ivory/50 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50"
+                >
+                  <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+                  <option value="02:00 PM - 03:00 PM">02:00 PM - 03:00 PM</option>
+                  <option value="04:00 PM - 05:00 PM">04:00 PM - 05:00 PM</option>
+                  <option value="06:30 PM - 07:30 PM">06:30 PM - 07:30 PM</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-charcoal/80 mb-1">Your Name</label>
+                <input
+                  id="aptName"
+                  type="text"
+                  required
+                  placeholder="e.g. Riya Kapoor"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-ivory/50 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-charcoal/80 mb-1">Phone / WhatsApp</label>
+                <input
+                  id="aptPhone"
+                  type="tel"
+                  required
+                  placeholder="+91 98XXX XXXXX"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-ivory/50 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-charcoal/80 mb-1">Styling Notes (Optional)</label>
+              <input
+                id="aptNotes"
+                type="text"
+                placeholder="Outfit color, wedding date, or custom sizing requests..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-gold/40 bg-ivory/50 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-8 py-3 rounded-full bg-obsidian hover:bg-obsidian-soft text-white font-semibold text-sm shadow-md transition"
+            >
+              Confirm Private Appointment
+            </button>
+          </form>
+
+          <div id="appointmentSuccess" class="hidden mt-5 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-obsidian text-champagne/80 border-t-2 border-gold/60 pt-10 pb-24 md:pb-10 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <div>
+        <span class="font-serif text-xl font-bold text-gold">Tula Shringar</span>
+        <p class="text-xs text-champagne/60 mt-1">
+          Owned &amp; Curated by Tejal Patel &bull; Omnichannel Heritage Jewelry &amp; Home Studio
+        </p>
+      </div>
+      <div class="flex items-center gap-6 text-xs">
+        <a href="#collection" class="hover:text-gold transition">Catalog</a>
+        <a href="#appointment" class="hover:text-gold transition">Book Studio Visit</a>
+        <a href="/admin" class="text-gold hover:underline font-semibold">Tejal's Admin &amp; Home POS &rarr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Product Detail Modal -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-gold/40 relative">
+      <button
+        id="closeProductModal"
+        type="button"
+        class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-ivory hover:bg-obsidian hover:text-white text-charcoal flex items-center justify-center font-bold shadow transition"
+      >
+        &times;
+      </button>
+      <div id="productModalBody" class="grid md:grid-cols-2"></div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Shopping Bag & Online Checkout Drawer -->
+  <div id="cartDrawerBackdrop" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm justify-end">
+    <aside class="w-full max-w-md bg-white h-full flex flex-col shadow-2xl border-l border-gold/40">
+      <div class="p-5 bg-obsidian text-white flex items-center justify-between border-b border-gold/40">
+        <div>
+          <h3 class="font-serif text-xl font-bold text-gold">Your Tula Shringar Bag</h3>
+          <p class="text-xs text-champagne/75">Real-time synchronized studio stock</p>
+        </div>
+        <button id="closeCartBtn" type="button" class="text-2xl leading-none text-champagne hover:text-white">&times;</button>
+      </div>
+
+      <div id="cartContent" class="flex-1 overflow-y-auto p-5 space-y-5">
+        <div id="cartItemsList" class="space-y-3"></div>
+
+        <!-- Online Checkout Form (ONLY Razorpay & Cash on Delivery) -->
+        <form id="onlineCheckoutForm" class="space-y-3 pt-4 border-t border-gold/30 hidden">
+          <div class="flex items-center justify-between">
+            <h4 class="font-serif text-lg font-bold text-obsidian">Checkout Details</h4>
+            <button type="button" id="clearCartBtn" class="text-xs text-red-700 hover:underline font-semibold">Delete All</button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-charcoal/80 mb-1">Full Name</label>
+            <input id="chkName" type="text" required placeholder="Customer Name" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-charcoal/80 mb-1">Phone / WhatsApp Number</label>
+            <input id="chkPhone" type="tel" required placeholder="+91 98XXX XXXXX" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-charcoal/80 mb-1">Shipping Address</label>
+            <textarea id="chkAddress" rows="2" required placeholder="House/Flat, Street, City, Pincode" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-charcoal/80 mb-1.5">Payment Method (Select One)</label>
+            <div class="grid grid-cols-1 gap-2">
+              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-gold/50 bg-ivory/70 cursor-pointer hover:bg-champagne/40 transition">
+                <input type="radio" name="chkPaymentMethod" value="UPI QR Scan" checked class="mt-0.5 accent-obsidian" />
+                <div class="text-xs flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-obsidian">Scan QR Code (Any UPI App)</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">GPay / PhonePe / Paytm</span>
+                  </div>
+                  <p class="text-charcoal/65 mt-0.5">Scan Tejal Patel’s UPI QR (<code>patel.147709@okaxis</code>) after review.</p>
+                </div>
+              </label>
+              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-gold/50 bg-ivory/70 cursor-pointer hover:bg-champagne/40 transition">
+                <input type="radio" name="chkPaymentMethod" value="DM on 9898001776" class="mt-0.5 accent-obsidian" />
+                <div class="text-xs flex-1">
+                  <span class="font-bold text-obsidian block">DM on Mobile No. 9898001776 for Payment</span>
+                  <p class="text-charcoal/65 mt-0.5">Direct WhatsApp / Message on 9898001776 to complete payment.</p>
+                </div>
+              </label>
+            </div>
+          </div>
+          <div id="checkoutError" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5"></div>
+          <button
+            type="submit"
+            class="w-full py-3 rounded-full bg-obsidian hover:bg-obsidian-soft text-white font-semibold text-sm shadow-md transition"
+          >
+            Review Order (<span id="checkoutTotalLabel">₹0</span>)
+          </button>
+        </form>
+
+        <!-- Pre-Placement Order Review (Modify / Delete / Proceed to Payment) -->
+        <div id="orderReviewBox" class="hidden space-y-4 pt-3 border-t border-gold/30"></div>
+
+        <!-- Directed Payment Step (QR Code Scan / DM on 9898001776) -> Confirm Order Only After Payment -->
+        <div id="orderPaymentStepBox" class="hidden space-y-4 pt-3 border-t border-gold/30"></div>
+
+        <div id="orderConfirmationBox" class="hidden space-y-4"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Customer Sign-Up / First-Login Registration Modal -->
+  <div id="customerAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-gold/50 p-6 sm:p-8 relative space-y-5">
+      <button id="closeAuthModalBtn" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-ivory hover:bg-obsidian hover:text-white font-bold">&times;</button>
+
+      <div class="text-center space-y-1">
+        <span class="text-[11px] uppercase tracking-[0.22em] text-gold font-bold">Tula Shringar Patron Club</span>
+        <h3 class="font-serif text-2xl font-bold text-obsidian" id="authModalTitle">Create Your Boutique Profile</h3>
+        <p class="text-xs text-charcoal/65">Register once for effortless checkout, saved delivery address &amp; order management.</p>
+      </div>
+
+      <div id="authLoggedInView" class="hidden space-y-4">
+        <div class="rounded-2xl bg-ivory p-4 border border-gold/30 space-y-1.5 text-xs">
+          <p class="font-serif text-lg font-bold text-obsidian" id="profileNameDisplay"></p>
+          <p id="profileContactDisplay" class="text-charcoal/75"></p>
+          <p id="profileAddressDisplay" class="text-charcoal/75"></p>
+        </div>
+        <div class="flex gap-2">
+          <button id="profileMyOrdersBtn" type="button" class="flex-1 py-2.5 rounded-full bg-obsidian text-white text-xs font-bold">View My Orders</button>
+          <button id="customerLogoutBtn" type="button" class="px-5 py-2.5 rounded-full border border-red-300 text-red-700 text-xs font-bold">Sign Out</button>
+        </div>
+      </div>
+
+      <div id="authFormsView" class="space-y-4">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-full bg-ivory border border-gold/30">
+          <button id="tabRegisterBtn" type="button" class="py-2 rounded-full text-xs font-bold bg-obsidian text-white transition">Sign Up (New)</button>
+          <button id="tabLoginBtn" type="button" class="py-2 rounded-full text-xs font-bold text-charcoal transition">Sign In</button>
+        </div>
+
+        <form id="customerRegisterForm" class="space-y-3">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Full Name *</label>
+              <input id="regName" type="text" required placeholder="e.g. Aarti Patel" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Contact Number *</label>
+              <input id="regPhone" type="tel" required placeholder="+91 98XXX XXXXX" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Email ID *</label>
+              <input id="regEmail" type="email" required placeholder="name@example.com" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Password *</label>
+              <input id="regPassword" type="password" minlength="4" required placeholder="Min 4 chars" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Delivery Address *</label>
+            <input id="regAddress" type="text" required placeholder="House / Flat, Street, Landmark" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">City</label>
+              <input id="regCity" type="text" placeholder="Ahmedabad" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Pincode</label>
+              <input id="regPincode" type="text" placeholder="380015" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+          </div>
+          <div id="regError" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2"></div>
+          <button type="submit" class="w-full py-3 rounded-full bg-obsidian hover:bg-obsidian-soft text-white text-xs font-bold shadow">
+            Complete Registration &amp; Sign In
+          </button>
+        </form>
+
+        <form id="customerLoginForm" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Email ID or Contact Number</label>
+            <input id="loginIdentifier" type="text" required placeholder="Phone or Email" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Password</label>
+            <input id="loginPassword" type="password" required placeholder="••••" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+          </div>
+          <div id="loginError" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2"></div>
+          <button type="submit" class="w-full py-3 rounded-full bg-obsidian hover:bg-obsidian-soft text-white text-xs font-bold shadow">
+            Sign In
+          </button>
+        </form>
+
+        <button id="continueGuestBtn" type="button" class="w-full text-center text-xs text-charcoal/65 hover:text-obsidian underline">
+          Skip for now &amp; browse as guest
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Orders Modal (Modify, Delete & Confirm Pending Orders) -->
+  <div id="myOrdersModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-gold/50 p-6 sm:p-8 relative space-y-5">
+      <button id="closeMyOrdersBtn" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-ivory hover:bg-obsidian hover:text-white font-bold">&times;</button>
+
+      <div>
+        <span class="text-[11px] uppercase tracking-[0.2em] text-gold font-bold">Order Management</span>
+        <h3 class="font-serif text-2xl font-bold text-obsidian">My Orders (Modify, Delete &amp; Confirm)</h3>
+        <p class="text-xs text-charcoal/65">Pending orders can be modified, deleted (restoring stock), or confirmed for placement.</p>
+      </div>
+
+      <form id="guestOrderLookupForm" class="flex flex-wrap gap-2 bg-ivory p-3 rounded-2xl border border-gold/30">
+        <input id="lookupOrderNum" type="text" placeholder="Order ID (e.g. TS-ONL-1234)" required class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border border-gold/40 text-xs" />
+        <input id="lookupOrderPhone" type="tel" placeholder="Phone Number" required class="flex-1 min-w-[140px] px-3 py-2 rounded-xl border border-gold/40 text-xs" />
+        <button type="submit" class="px-4 py-2 rounded-full bg-obsidian text-white text-xs font-bold">Find Order</button>
+      </form>
+
+      <div id="myOrdersList" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom App Navigation (PWA Ergonomics) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gold/40 px-2 py-2 flex items-center justify-around text-[11px] font-semibold text-charcoal shadow-lg">
+    <a href="#collection" class="flex flex-col items-center gap-0.5 hover:text-gold">
+      <span>Collection</span>
+    </a>
+    <a href="#hero3d" class="flex flex-col items-center gap-0.5 hover:text-gold">
+      <span>3D Vitrine</span>
+    </a>
+    <button id="mobileOrdersBtn" type="button" class="flex flex-col items-center gap-0.5 hover:text-gold">
+      <span>My Orders</span>
+    </button>
+    <a href="#appointment" class="flex flex-col items-center gap-0.5 hover:text-gold">
+      <span>Book Visit</span>
+    </a>
+    <button id="mobileBagBtn" type="button" class="flex flex-col items-center gap-0.5 text-obsidian font-bold">
+      <span>Bag (<span id="mobileCartBadge">0</span>)</span>
+    </button>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden px-5 py-3 rounded-2xl bg-obsidian text-champagne border border-gold/50 shadow-xl text-sm font-medium"></div>
+
+  <script src="/js/hero3d.js"></script>
+  <script src="/js/storefront.js"></script>
+</body>
+</html>

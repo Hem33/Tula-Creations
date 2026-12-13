@@ -1,0 +1,155 @@
+:root {
+  --obsidian: #1C1917;
+  --obsidian-soft: #2E2925;
+  --emerald: #133B33;
+  --gold: #C59B43;
+  --gold-bright: #DFBE6F;
+  --champagne: #F4ECE0;
+  --ivory: #FAF8F4;
+  --charcoal: #26221F;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--ivory);
+  color: var(--charcoal);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-serif-luxury {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* Satin Champagne Gold Gradient */
+.gold-text-gradient {
+  background: linear-gradient(135deg, #8F6B24 0%, #C59B43 45%, #E4C678 68%, #9C762B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Cartier / Tanishq Editorial Champagne Hero */
+.atelier-hero-gradient {
+  background: radial-gradient(circle at 18% 20%, #FFFFFF 0%, #FAF6EE 42%, #F1E6D6 100%);
+}
+
+/* Obsidian Velvet Jewelry Vitrine (for dark boutique cards & PIN gate) */
+.obsidian-vitrine {
+  background: radial-gradient(circle at 25% 20%, #2E2925 0%, #1C1917 55%, #110F0E 100%);
+}
+
+.ivory-pattern {
+  background-color: #FAF8F4;
+  background-image: radial-gradient(rgba(197, 155, 67, 0.11) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* 3D CSS Perspective Tilt & Zoom Showcase for 2D Product Photography */
+.tilt-3d-stage {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+  overflow: hidden;
+  position: relative;
+}
+
+.tilt-3d-inner {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
+  position: relative;
+}
+
+.tilt-3d-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.tilt-3d-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
+    rgba(255, 250, 235, 0.42) 0%,
+    rgba(197, 155, 67, 0.12) 32%,
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  mix-blend-mode: screen;
+}
+
+.tilt-3d-stage:hover .tilt-3d-sheen,
+.tilt-3d-stage.is-3d-active .tilt-3d-sheen {
+  opacity: 1;
+}
+
+.tilt-3d-stage.is-3d-active .tilt-3d-inner {
+  animation: gentle3DFloat 5.5s ease-in-out infinite;
+}
+
+@keyframes gentle3DFloat {
+  0%, 100% {
+    transform: rotateY(-7deg) rotateX(4deg) scale(1.06);
+  }
+  50% {
+    transform: rotateY(7deg) rotateX(-4deg) scale(1.09);
+  }
+}
+
+/* Model-Viewer Styling */
+model-viewer {
+  --poster-color: transparent;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+/* Subtle Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F4ECE0;
+}
+::-webkit-scrollbar-thumb {
+  background: #C9BA9E;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #1C1917;
+}
+
+/* Print Invoice Styling for Offline POS */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #printableInvoiceArea,
+  #printableInvoiceArea * {
+    visibility: visible !important;
+  }
+  #printableInvoiceArea {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 24px !important;
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

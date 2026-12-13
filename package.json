@@ -1,0 +1,28 @@
+{
+  "name": "tula-shringar",
+  "version": "1.0.0",
+  "description": "Tula Shringar — Omnichannel 3D Luxury Indian Jewelry E-Commerce & Home-Boutique POS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test tests/omnichannel.test.js"
+  },
+  "keywords": [
+    "jewelry",
+    "ecommerce",
+    "pos",
+    "omnichannel",
+    "3d",
+    "model-viewer",
+    "sqlite"
+  ],
+  "author": "Tejal Patel / Tula Shringar",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "sql.js": "^1.12.0",
+    "xlsx": "^0.18.5"
+  }
+}

@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tula Shringar — Tejal's Admin &amp; Home-Boutique POS</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1C1917" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#1C1917',
+            'obsidian-soft': '#2E2925',
+            emeraldDeep: '#133B33',
+            gold: '#C59B43',
+            champagne: '#F4ECE0',
+            ivory: '#FAF8F4',
+            charcoal: '#26221F',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-ivory text-charcoal min-h-screen">
+  <!-- PIN Authentication Gate -->
+  <div id="pinGate" class="min-h-screen atelier-hero-gradient flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border border-gold/50 space-y-6 text-center">
+      <div class="w-16 h-16 mx-auto rounded-full bg-obsidian border border-gold flex items-center justify-center shadow-lg">
+        <span class="font-serif text-gold text-2xl font-bold">TS</span>
+      </div>
+      <div>
+        <h1 class="font-serif text-3xl font-bold text-obsidian">Tula Shringar</h1>
+        <p class="text-xs uppercase tracking-[0.22em] text-charcoal/65 mt-1">Tejal Patel &bull; Studio Admin &amp; POS</p>
+      </div>
+
+      <form id="pinLoginForm" class="space-y-4 text-left">
+        <div>
+          <label for="adminPinInput" class="block text-xs font-semibold text-charcoal/80 mb-1">
+            Enter Studio PIN
+          </label>
+          <input
+            id="adminPinInput"
+            type="password"
+            inputmode="numeric"
+            placeholder="••••"
+            required
+            class="w-full px-4 py-3 rounded-xl border border-gold/50 text-center text-lg tracking-[0.4em] font-bold focus:outline-none focus:ring-2 focus:ring-gold/50"
+          />
+          <p class="text-[11px] text-charcoal/55 mt-1.5 text-center">Default PIN: <code>1234</code></p>
+        </div>
+        <div id="pinError" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5 text-center"></div>
+        <button
+          type="submit"
+          class="w-full py-3 rounded-full bg-obsidian hover:bg-obsidian-soft text-white font-bold text-sm shadow-md transition"
+        >
+          Unlock Studio Dashboard
+        </button>
+      </form>
+
+      <a href="/" class="inline-block text-xs text-obsidian hover:text-gold hover:underline font-medium">
+        &larr; Return to Customer Storefront
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Admin & POS Workspace -->
+  <div id="adminWorkspace" class="hidden min-h-screen flex flex-col">
+    <header class="bg-obsidian text-white border-b-2 border-gold/70 shadow-md no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gold text-obsidian flex items-center justify-center font-serif font-bold text-lg">
+            TS
+          </div>
+          <div>
+            <span class="font-serif text-xl font-bold tracking-wide text-gold block leading-none">Tula Shringar Studio</span>
+            <span class="text-[11px] text-champagne/75 uppercase tracking-[0.22em]">Omnichannel Admin &amp; Home POS</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            id="costAccessBtn"
+            type="button"
+            class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-gold/50 text-gold text-xs font-bold transition"
+          >
+            Unlock Cost &amp; Profit
+          </button>
+          <a
+            href="/"
+            target="_blank"
+            class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-champagne text-xs font-semibold transition"
+          >
+            View Live Storefront &nearr;
+          </a>
+          <button
+            id="logoutBtn"
+            type="button"
+            class="px-4 py-2 rounded-full bg-gold text-obsidian hover:bg-amber-300 text-xs font-bold transition"
+          >
+            Lock Portal
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 no-print">
+      <!-- KPI Grid -->
+      <section class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-gold/30 shadow-sm">
+          <p class="text-[11px] uppercase tracking-wider text-charcoal/60 font-semibold">Online Revenue</p>
+          <p id="kpiOnlineRev" class="font-serif text-2xl font-bold text-obsidian mt-1">₹0</p>
+          <p id="kpiOnlineOrders" class="text-xs text-charcoal/65 mt-0.5">0 orders</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-gold/30 shadow-sm">
+          <p class="text-[11px] uppercase tracking-wider text-charcoal/60 font-semibold">Offline (Home) Revenue</p>
+          <p id="kpiOfflineRev" class="font-serif text-2xl font-bold text-emeraldDeep mt-1">₹0</p>
+          <p id="kpiOfflineOrders" class="text-xs text-charcoal/65 mt-0.5">0 walk-in sales</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-gold/30 shadow-sm">
+          <p class="text-[11px] uppercase tracking-wider text-charcoal/60 font-semibold">Total Orders</p>
+          <p id="kpiTotalOrders" class="font-serif text-2xl font-bold text-charcoal mt-1">0</p>
+          <p class="text-xs text-charcoal/65 mt-0.5">Unified online + POS</p>
+        </div>
+        <div class="bg-champagne/45 rounded-2xl p-4 border border-gold/50 shadow-sm">
+          <p class="text-[11px] uppercase tracking-wider text-obsidian font-semibold">Low Stock Alerts (&le;2)</p>
+          <p id="kpiLowStock" class="font-serif text-2xl font-bold text-gold mt-1">0</p>
+          <p id="kpiLowStockNames" class="text-[11px] text-charcoal/75 mt-0.5 truncate">All stocked</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-gold/30 shadow-sm col-span-2 lg:col-span-1">
+          <p class="text-[11px] uppercase tracking-wider text-charcoal/60 font-semibold">Home Appointments</p>
+          <p id="kpiAppointments" class="font-serif text-2xl font-bold text-obsidian mt-1">0</p>
+          <p class="text-xs text-charcoal/65 mt-0.5">Upcoming try-ons</p>
+        </div>
+      </section>
+
+      <!-- Tab Navigation -->
+      <div class="flex flex-wrap gap-2 border-b border-gold/30 pb-3">
+        <button type="button" data-tab="pos" class="admin-tab px-5 py-2.5 rounded-full text-sm font-bold bg-obsidian text-white shadow-sm transition">
+          Offline Home POS Billing
+        </button>
+        <button type="button" data-tab="inventory" class="admin-tab px-5 py-2.5 rounded-full text-sm font-bold bg-white text-charcoal border border-gold/40 hover:bg-champagne/40 transition">
+          Inventory &amp; 3D Catalog
+        </button>
+        <button type="button" data-tab="ledger" class="admin-tab px-5 py-2.5 rounded-full text-sm font-bold bg-white text-charcoal border border-gold/40 hover:bg-champagne/40 transition">
+          Orders &amp; Appointments Ledger
+        </button>
+        <button type="button" data-tab="reports" class="admin-tab px-5 py-2.5 rounded-full text-sm font-bold bg-white text-charcoal border border-gold/40 hover:bg-champagne/40 transition">
+          MIS Reports &amp; Excel Export
+        </button>
+        <button type="button" data-tab="settings" class="admin-tab px-5 py-2.5 rounded-full text-sm font-bold bg-white text-charcoal border border-gold/40 hover:bg-champagne/40 transition">
+          Studio Settings
+        </button>
+      </div>
+
+      <!-- TAB 1: OFFLINE HOME SALE (QUICK POS) -->
+      <section id="tab-pos" class="tab-panel grid lg:grid-cols-12 gap-6">
+        <!-- Left: Live Inventory Picker -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-gold/30 p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-serif text-2xl font-bold text-obsidian">Select Pieces for Walk-In Bill</h2>
+              <p class="text-xs text-charcoal/65">Completing an offline sale deducts live website stock immediately.</p>
+            </div>
+            <input
+              id="posSearchInput"
+              type="text"
+              placeholder="Search SKU or name..."
+              class="px-3.5 py-2 rounded-xl border border-gold/40 bg-ivory/60 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50"
+            />
+          </div>
+
+          <div id="posProductGrid" class="grid sm:grid-cols-2 gap-3 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Right: POS Bill & Negotiation Discount -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-gold/50 p-6 shadow-md flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-ivory pb-3">
+              <h2 class="font-serif text-2xl font-bold text-obsidian">Home Studio Bill</h2>
+              <button id="clearPosBillBtn" type="button" class="text-xs text-red-700 hover:underline font-semibold">Clear Bill</button>
+            </div>
+
+            <div id="posBillItems" class="space-y-2 max-h-56 overflow-y-auto">
+              <p class="text-sm text-charcoal/55 italic py-6 text-center">Click jewelry pieces on the left to add them to this bill.</p>
+            </div>
+
+            <!-- Discount Control -->
+            <div class="rounded-2xl bg-ivory p-4 border border-gold/30 space-y-2.5">
+              <label class="block text-xs font-bold uppercase tracking-wider text-charcoal/75">
+                Negotiation / Festival Discount
+              </label>
+              <div class="flex gap-2">
+                <select id="posDiscountType" class="px-3 py-2 rounded-xl border border-gold/40 bg-white text-sm font-semibold">
+                  <option value="flat">Flat ₹</option>
+                  <option value="percent">Percent %</option>
+                </select>
+                <input
+                  id="posDiscountValue"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value="0"
+                  class="flex-1 px-3 py-2 rounded-xl border border-gold/40 bg-white text-sm font-semibold"
+                />
+              </div>
+              <div class="pt-2 border-t border-gold/25 space-y-1 text-sm">
+                <div class="flex justify-between text-charcoal/70">
+                  <span>Subtotal</span>
+                  <span id="posSubtotalLabel">₹0</span>
+                </div>
+                <div class="flex justify-between text-emeraldDeep font-medium">
+                  <span>Discount</span>
+                  <span id="posDiscountLabel">-₹0</span>
+                </div>
+                <div class="flex justify-between text-lg font-bold text-obsidian pt-1">
+                  <span>Final Payable</span>
+                  <span id="posTotalLabel">₹0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Walk-In Customer Form -->
+            <form id="posCheckoutForm" class="space-y-3">
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-charcoal/80 mb-1">Walk-in Customer Name</label>
+                  <input id="posCustomerName" type="text" required placeholder="e.g. Priya Joshi" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-charcoal/80 mb-1">Customer Phone</label>
+                  <input id="posCustomerPhone" type="tel" required placeholder="+91 98XXX XXXXX" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+                </div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-charcoal/80 mb-1">Payment Mode</label>
+                  <select id="posPaymentMode" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm bg-white">
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Card">Card</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-charcoal/80 mb-1">Studio Note (Optional)</label>
+                  <input id="posNotes" type="text" placeholder="Gift box, alteration..." class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+                </div>
+              </div>
+              <div id="posError" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5"></div>
+              <button
+                type="submit"
+                class="w-full py-3.5 rounded-full bg-obsidian hover:bg-obsidian-soft text-white font-bold text-sm shadow-lg transition"
+              >
+                Complete Offline Sale &amp; Print Invoice
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: INVENTORY & 3D CATALOG MANAGER -->
+      <section id="tab-inventory" class="tab-panel hidden space-y-6">
+        <!-- Bulk Upload Inventory via Excel -->
+        <div class="bg-white rounded-3xl border border-gold/40 p-6 shadow-sm space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <span class="text-[11px] uppercase tracking-[0.2em] text-gold font-bold">Bulk Catalog Import</span>
+              <h2 class="font-serif text-2xl font-bold text-obsidian">Upload Inventory from Excel</h2>
+              <p class="text-xs text-charcoal/70 mt-0.5">
+                Download the formatted template, add or update jewelry rows (existing SKUs update automatically), and upload <code>.xlsx</code>, <code>.xls</code>, or <code>.csv</code>.
+              </p>
+            </div>
+            <button
+              id="downloadInventoryTemplateBtn"
+              type="button"
+              class="px-5 py-2.5 rounded-full bg-champagne hover:bg-gold/30 border border-gold text-obsidian text-xs font-bold shadow-sm transition whitespace-nowrap self-start lg:self-auto"
+            >
+              Download Excel Template (.xlsx)
+            </button>
+          </div>
+
+          <form id="uploadInventoryExcelForm" class="flex flex-col sm:flex-row sm:items-center gap-3 pt-2 border-t border-ivory">
+            <input
+              id="excelInventoryFile"
+              name="file"
+              type="file"
+              accept=".xlsx,.xls,.csv"
+              required
+              class="flex-1 text-xs file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-ivory file:text-obsidian file:font-semibold border border-gold/40 rounded-2xl p-1.5 bg-ivory/40"
+            />
+            <button
+              type="submit"
+              class="px-6 py-2.5 rounded-full bg-obsidian hover:bg-obsidian-soft text-white text-xs font-bold shadow transition whitespace-nowrap"
+            >
+              Upload &amp; Sync Inventory
+            </button>
+          </form>
+
+          <div id="excelUploadResult" class="hidden text-xs rounded-2xl p-3.5 border"></div>
+        </div>
+
+        <!-- Add New Jewelry Form -->
+        <div class="bg-white rounded-3xl border border-gold/30 p-6 shadow-sm">
+          <h2 class="font-serif text-2xl font-bold text-obsidian mb-4">Add New Jewelry Piece</h2>
+          <form id="addProductForm" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4" enctype="multipart/form-data">
+            <div>
+              <label class="block text-xs font-semibold text-charcoal/80 mb-1">Title *</label>
+              <input name="title" type="text" required placeholder="e.g. Royal Kundan Matha Patti" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-charcoal/80 mb-1">SKU *</label>
+              <input name="sku" type="text" required placeholder="e.g. TS-BRD-009" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-charcoal/80 mb-1">Category *</label>
+              <select name="category" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm bg-white">
+                <option value="Necklaces">Necklaces</option>
+                <option value="Earrings">Earrings</option>
+                <option value="Bangles">Bangles</option>
+                <option value="Rings">Rings</option>
+                <option value="Bridal Sets">Bridal Sets</option>
+                <option value="Anklets">Anklets</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-charcoal/80 mb-1">Material / Purity *</label>
+              <input name="material" type="text" required placeholder="22K Gold Plated Kundan" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-charcoal/80 mb-1">Weight (grams)</label>
+              <input name="weight_grams" type="number" step="0.1" min="0" placeholder="Optional" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-charcoal/80 mb-1">Selling Price (₹) *</label>
+              <input name="price" type="number" step="1" min="1" required placeholder="15000" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-charcoal/80 mb-1">Discounted Price (₹)</label>
+              <input name="discounted_price" type="number" step="1" min="0" placeholder="Optional" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-charcoal/80 mb-1">
+                Actual Purchase Cost (₹) <span class="text-[10px] text-gold font-bold">(Restricted)</span>
+              </label>
+              <div class="flex gap-1.5">
+                <input id="addPurchaseCostInput" name="purchase_cost" type="password" inputmode="decimal" placeholder="Admin Cost" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+                <button type="button" id="toggleAddCostVisibility" class="px-2.5 rounded-xl border border-gold/40 text-[11px] font-semibold bg-ivory hover:bg-champagne">Show</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-charcoal/80 mb-1">Stock Quantity *</label>
+              <input name="stock" type="number" step="1" min="0" required value="1" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-charcoal/80 mb-1">Description</label>
+              <input name="description" type="text" placeholder="Craftsmanship, stone details, inclusions..." class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-charcoal/80 mb-1">Main Photo (JPG/PNG/WEBP)</label>
+              <input name="image" type="file" accept=".jpg,.jpeg,.png,.webp,.svg" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-champagne/60 file:text-obsidian file:font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-charcoal/80 mb-1">3D Model (.glb / .gltf)</label>
+              <input name="model3d" type="file" accept=".glb,.gltf" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-champagne/60 file:text-obsidian file:font-semibold" />
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-4 pt-2">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-charcoal/80 cursor-pointer">
+                <input name="made_to_order" type="checkbox" class="accent-obsidian" />
+                <span>Available as "Made to Order" when stock reaches 0</span>
+              </label>
+              <button type="submit" class="px-7 py-2.5 rounded-full bg-obsidian hover:bg-obsidian-soft text-white text-sm font-bold shadow transition">
+                + Add Jewelry to Omnichannel Catalog
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Inline Editable Inventory Table -->
+        <div class="bg-white rounded-3xl border border-gold/30 p-6 shadow-sm overflow-x-auto">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-serif text-2xl font-bold text-obsidian">Live Inventory &amp; Inline Stock Editor</h2>
+              <span class="text-xs text-charcoal/60">Edit weight, price, cost (when unlocked), or stock inline and click Save</span>
+            </div>
+            <button id="invCostToggleBtn" type="button" class="px-4 py-1.5 rounded-full border border-gold text-xs font-bold bg-champagne/40 text-obsidian hover:bg-gold/30 transition">
+              Unlock Cost Column
+            </button>
+          </div>
+          <table class="w-full text-left text-sm border-collapse min-w-[980px]">
+            <thead>
+              <tr class="border-b border-gold/30 text-xs uppercase tracking-wider text-charcoal/65">
+                <th class="py-3 pr-3">Piece</th>
+                <th class="py-3 px-3">SKU &amp; Category</th>
+                <th class="py-3 px-3">3D Asset</th>
+                <th class="py-3 px-3">Weight (g)</th>
+                <th class="py-3 px-3">Purchase Cost (₹)</th>
+                <th class="py-3 px-3">MRP (₹)</th>
+                <th class="py-3 px-3">Offer (₹)</th>
+                <th class="py-3 px-3">Stock</th>
+                <th class="py-3 pl-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody" class="divide-y divide-ivory"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: UNIFIED ORDER & APPOINTMENT LEDGER -->
+      <section id="tab-ledger" class="tab-panel hidden space-y-6">
+        <div class="bg-white rounded-3xl border border-gold/30 p-6 shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-serif text-2xl font-bold text-obsidian">Unified Omnichannel Order Ledger</h2>
+              <p class="text-xs text-charcoal/65">Online website orders (TS-ONL) and Offline Home POS bills (TS-OFF)</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="ledgerChannelFilter" class="px-3 py-2 rounded-xl border border-gold/40 text-xs font-semibold bg-ivory/60">
+                <option value="all">All Channels</option>
+                <option value="online">Online Store</option>
+                <option value="offline">Offline Home POS</option>
+              </select>
+              <select id="ledgerStatusFilter" class="px-3 py-2 rounded-xl border border-gold/40 text-xs font-semibold bg-ivory/60">
+                <option value="all">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Packed">Packed</option>
+                <option value="Shipped">Shipped</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Completed">Completed</option>
+              </select>
+              <input id="ledgerSearchInput" type="text" placeholder="Search Order ID or Customer..." class="px-3 py-2 rounded-xl border border-gold/40 text-xs bg-ivory/60" />
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse min-w-[850px]">
+              <thead>
+                <tr class="border-b border-gold/30 text-xs uppercase tracking-wider text-charcoal/65">
+                  <th class="py-3 pr-3">Order ID</th>
+                  <th class="py-3 px-3">Channel</th>
+                  <th class="py-3 px-3">Customer</th>
+                  <th class="py-3 px-3">Items</th>
+                  <th class="py-3 px-3">Total (₹)</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 pl-3 text-right">Invoice</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTableBody" class="divide-y divide-ivory"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Home Visit & Live Video Call Appointments -->
+        <div class="bg-white rounded-3xl border border-gold/30 p-6 shadow-sm space-y-4">
+          <h2 class="font-serif text-2xl font-bold text-obsidian">Home Studio &amp; Live Video Appointments</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse min-w-[780px]">
+              <thead>
+                <tr class="border-b border-gold/30 text-xs uppercase tracking-wider text-charcoal/65">
+                  <th class="py-3 pr-3">Booking</th>
+                  <th class="py-3 px-3">Client</th>
+                  <th class="py-3 px-3">Schedule</th>
+                  <th class="py-3 px-3">Shortlisted Pieces</th>
+                  <th class="py-3 pl-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="appointmentsTableBody" class="divide-y divide-ivory"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MIS REPORTS & EXCEL DATABASE EXPORT -->
+      <section id="tab-reports" class="tab-panel hidden space-y-6">
+        <!-- Controls & Excel Download Bar -->
+        <div class="bg-white rounded-3xl border border-gold/30 p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-serif text-2xl font-bold text-obsidian">Standard MIS Reports &amp; Analytics</h2>
+            <p class="text-xs text-charcoal/65">Executive sales, category, payment, inventory valuation, and studio appointment reports.</p>
+          </div>
+          <div class="flex flex-wrap items-end gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-charcoal/70 mb-1">From Date</label>
+              <input id="misFromDate" type="date" class="px-3 py-1.5 rounded-xl border border-gold/40 text-xs bg-ivory/60" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-charcoal/70 mb-1">To Date</label>
+              <input id="misToDate" type="date" class="px-3 py-1.5 rounded-xl border border-gold/40 text-xs bg-ivory/60" />
+            </div>
+            <button id="misApplyBtn" type="button" class="px-4 py-2 rounded-full bg-obsidian text-white text-xs font-bold hover:bg-obsidian-soft transition">
+              Apply Filter
+            </button>
+            <button id="misResetBtn" type="button" class="px-3.5 py-2 rounded-full border border-gold/50 text-charcoal text-xs font-semibold hover:bg-champagne/40 transition">
+              All Time
+            </button>
+            <button id="exportExcelBtn" type="button" class="px-5 py-2 rounded-full bg-emeraldDeep hover:bg-emerald-900 text-white text-xs font-bold shadow-md transition">
+              Export Full DB (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <!-- Executive MIS Totals -->
+        <div id="misSummaryStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- Restricted Cost, Revenue & Profit MIS (Password Protected) -->
+        <div class="bg-white rounded-3xl border-2 border-gold/50 p-6 shadow-md space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] uppercase tracking-[0.2em] text-gold font-bold">Admin Restricted Financial MIS</span>
+              <h3 class="font-serif text-2xl font-bold text-obsidian">Actual Revenue, Purchase Cost &amp; Profit Calculation</h3>
+            </div>
+            <button id="misCostLockBtn" type="button" class="px-4 py-1.5 rounded-full border border-obsidian/30 text-xs font-bold text-obsidian hover:bg-obsidian hover:text-white transition">
+              Unlock with Cost Password
+            </button>
+          </div>
+
+          <div id="misProfitLockedBox" class="rounded-2xl bg-ivory border border-gold/40 p-6 text-center space-y-3">
+            <p class="text-sm font-semibold text-obsidian">Purchase costs and profit margins are hidden to protect studio privacy.</p>
+            <p class="text-xs text-charcoal/65">Enter your Cost &amp; Profit Password (default: <code>1234</code>) to view item-wise and period-wise profit.</p>
+            <form id="inlineCostUnlockForm" class="flex flex-wrap items-center justify-center gap-2 max-w-sm mx-auto pt-1">
+              <input id="inlineCostPwdInput" type="password" required placeholder="Cost Password" class="flex-1 px-3.5 py-2 rounded-xl border border-gold/50 text-sm text-center" />
+              <button type="submit" class="px-5 py-2 rounded-full bg-obsidian hover:bg-obsidian-soft text-white text-xs font-bold shadow">
+                Unlock Profit MIS
+              </button>
+            </form>
+          </div>
+
+          <div id="misProfitUnlockedBox" class="hidden space-y-6">
+            <div id="misProfitSummaryStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+            <div class="grid lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-7 overflow-x-auto space-y-2">
+                <h4 class="font-serif text-lg font-bold text-obsidian">Individual Item-Wise Revenue, Cost &amp; Profit</h4>
+                <table class="w-full text-left text-xs border-collapse min-w-[560px]">
+                  <thead>
+                    <tr class="border-b border-gold/30 text-charcoal/65 uppercase">
+                      <th class="py-2">SKU</th>
+                      <th class="py-2">Item</th>
+                      <th class="py-2 text-right">Sold</th>
+                      <th class="py-2 text-right">Unit Cost</th>
+                      <th class="py-2 text-right">Net Rev</th>
+                      <th class="py-2 text-right">Total Cost</th>
+                      <th class="py-2 text-right">Profit</th>
+                      <th class="py-2 text-right">Margin</th>
+                    </tr>
+                  </thead>
+                  <tbody id="misItemProfitBody" class="divide-y divide-ivory"></tbody>
+                </table>
+              </div>
+
+              <div class="lg:col-span-5 overflow-x-auto space-y-2">
+                <h4 class="font-serif text-lg font-bold text-obsidian">Period-Wise (Date-Wise) Profit Summary</h4>
+                <table class="w-full text-left text-xs border-collapse min-w-[400px]">
+                  <thead>
+                    <tr class="border-b border-gold/30 text-charcoal/65 uppercase">
+                      <th class="py-2">Date</th>
+                      <th class="py-2 text-right">Orders</th>
+                      <th class="py-2 text-right">Net Rev</th>
+                      <th class="py-2 text-right">Cost</th>
+                      <th class="py-2 text-right">Profit</th>
+                      <th class="py-2 text-right">Margin</th>
+                    </tr>
+                  </thead>
+                  <tbody id="misPeriodProfitBody" class="divide-y divide-ivory"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Channel-Wise & Payment-Wise Reports -->
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-3xl border border-gold/30 p-6 shadow-sm space-y-3 overflow-x-auto">
+            <h3 class="font-serif text-xl font-bold text-obsidian">1. Channel-Wise Sales MIS (Online vs Home POS)</h3>
+            <table class="w-full text-left text-xs border-collapse min-w-[460px]">
+              <thead>
+                <tr class="border-b border-gold/30 text-charcoal/65 uppercase">
+                  <th class="py-2">Channel</th>
+                  <th class="py-2 text-right">Orders</th>
+                  <th class="py-2 text-right">Discounts</th>
+                  <th class="py-2 text-right">Net Revenue</th>
+                  <th class="py-2 text-right">AOV</th>
+                  <th class="py-2 text-right">Share</th>
+                </tr>
+              </thead>
+              <tbody id="misChannelBody" class="divide-y divide-ivory"></tbody>
+            </table>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-gold/30 p-6 shadow-sm space-y-3 overflow-x-auto">
+            <h3 class="font-serif text-xl font-bold text-obsidian">2. Payment Mode Collection MIS</h3>
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-gold/30 text-charcoal/65 uppercase">
+                  <th class="py-2">Payment Mode</th>
+                  <th class="py-2 text-right">Transactions</th>
+                  <th class="py-2 text-right">Collected Amount (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="misPaymentBody" class="divide-y divide-ivory"></tbody>
+            </table>
+
+            <h4 class="font-serif text-base font-bold text-obsidian pt-3 border-t border-ivory">Order Fulfillment Pipeline</h4>
+            <div id="misStatusPipeline" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Category-Wise & Top Selling Products -->
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-3xl border border-gold/30 p-6 shadow-sm space-y-3 overflow-x-auto">
+            <h3 class="font-serif text-xl font-bold text-obsidian">3. Category-Wise Sales Performance</h3>
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-gold/30 text-charcoal/65 uppercase">
+                  <th class="py-2">Category</th>
+                  <th class="py-2 text-right">Units Sold</th>
+                  <th class="py-2 text-right">Gross Sales (₹)</th>
+                  <th class="py-2 text-right">Share</th>
+                </tr>
+              </thead>
+              <tbody id="misCategoryBody" class="divide-y divide-ivory"></tbody>
+            </table>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-gold/30 p-6 shadow-sm space-y-3 overflow-x-auto">
+            <h3 class="font-serif text-xl font-bold text-obsidian">4. Top Selling Jewelry Pieces</h3>
+            <table class="w-full text-left text-xs border-collapse min-w-[440px]">
+              <thead>
+                <tr class="border-b border-gold/30 text-charcoal/65 uppercase">
+                  <th class="py-2">SKU</th>
+                  <th class="py-2">Title</th>
+                  <th class="py-2 text-right">Sold</th>
+                  <th class="py-2 text-right">Revenue (₹)</th>
+                  <th class="py-2 text-right">Stock</th>
+                </tr>
+              </thead>
+              <tbody id="misTopProductsBody" class="divide-y divide-ivory"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Inventory Valuation & Appointment MIS -->
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-8 bg-white rounded-3xl border border-gold/30 p-6 shadow-sm space-y-3 overflow-x-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-serif text-xl font-bold text-obsidian">5. Inventory Valuation &amp; Stock Health MIS</h3>
+              <span id="misInvValuationBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-champagne text-obsidian border border-gold/40"></span>
+            </div>
+            <table class="w-full text-left text-xs border-collapse min-w-[520px]">
+              <thead>
+                <tr class="border-b border-gold/30 text-charcoal/65 uppercase">
+                  <th class="py-2">SKU</th>
+                  <th class="py-2">Piece</th>
+                  <th class="py-2 text-right">Rate (₹)</th>
+                  <th class="py-2 text-right">Stock</th>
+                  <th class="py-2 text-right">Stock Value (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="misInventoryBody" class="divide-y divide-ivory"></tbody>
+            </table>
+          </div>
+
+          <div class="lg:col-span-4 bg-white rounded-3xl border border-gold/30 p-6 shadow-sm space-y-4">
+            <h3 class="font-serif text-xl font-bold text-obsidian">6. Appointments MIS</h3>
+            <div id="misAppointmentsBox" class="space-y-3 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Database File & Table Storage Map -->
+        <div class="bg-white rounded-3xl border border-gold/40 p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-obsidian">Database Storage Map &amp; File Locations</h3>
+              <p id="dbFilePathNote" class="text-xs text-charcoal/70 mt-0.5">Loading database metadata...</p>
+            </div>
+            <button id="exportExcelBtnSecondary" type="button" class="px-5 py-2 rounded-full bg-obsidian hover:bg-obsidian-soft text-gold text-xs font-bold shadow transition">
+              Download Complete Excel (.xlsx)
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse min-w-[600px]">
+              <thead>
+                <tr class="border-b border-gold/30 text-charcoal/65 uppercase">
+                  <th class="py-2">SQLite Table</th>
+                  <th class="py-2 text-right">Live Rows</th>
+                  <th class="py-2 pl-4">Entries Stored Here</th>
+                </tr>
+              </thead>
+              <tbody id="dbTablesMapBody" class="divide-y divide-ivory"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: STUDIO SETTINGS -->
+      <section id="tab-settings" class="tab-panel hidden grid md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl border border-gold/30 p-6 shadow-sm space-y-4">
+          <h2 class="font-serif text-2xl font-bold text-obsidian">Change Studio Admin PIN</h2>
+          <p class="text-xs text-charcoal/70">Update the PIN used by Tejal Patel to access the Admin &amp; Home POS portal.</p>
+          <form id="changePinForm" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Current PIN</label>
+              <input id="currentPinInput" type="password" required class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">New PIN (4–16 chars)</label>
+              <input id="newPinInput" type="password" minlength="4" maxlength="16" required class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-obsidian hover:bg-obsidian-soft text-white text-sm font-bold shadow">
+              Update Admin PIN
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-gold/30 p-6 shadow-sm space-y-4">
+          <h2 class="font-serif text-2xl font-bold text-obsidian">Change Cost &amp; Profit Password</h2>
+          <p class="text-xs text-charcoal/70">Separate password protecting actual purchase costs and profit margins (default: <code>1234</code>).</p>
+          <form id="changeCostPwdForm" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Current Cost Password</label>
+              <input id="currentCostPwdInput" type="password" required class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">New Cost Password (4–24 chars)</label>
+              <input id="newCostPwdInput" type="password" minlength="4" maxlength="24" required class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-obsidian hover:bg-obsidian-soft text-white text-sm font-bold shadow">
+              Update Cost Password
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-gold/30 p-6 shadow-sm space-y-4 md:col-span-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-serif text-2xl font-bold text-obsidian">Razorpay Payment Gateway Provision</h2>
+              <p class="text-xs text-charcoal/70">Once your Razorpay merchant registration is approved, paste your Key ID and Key Secret below to switch from Provision Mode to Live Checkout.</p>
+            </div>
+            <span id="rzpSettingsBadge" class="px-3 py-1 rounded-full bg-champagne text-obsidian text-xs font-bold border border-gold/40">Provision Mode</span>
+          </div>
+          <form id="razorpaySettingsForm" class="grid sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Razorpay Key ID</label>
+              <input id="rzpKeyIdInput" type="text" required placeholder="rzp_live_... or rzp_test_..." class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Razorpay Key Secret</label>
+              <input id="rzpKeySecretInput" type="password" placeholder="Enter Key Secret" class="w-full px-3 py-2 rounded-xl border border-gold/40 text-sm" />
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-obsidian hover:bg-obsidian-soft text-white text-sm font-bold shadow">
+              Save Razorpay Keys
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Printable Invoice Modal (Offline POS & Online Orders) -->
+  <div id="invoiceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-gold/50">
+      <div class="flex items-center justify-between px-6 py-4 bg-ivory border-b border-gold/30 no-print">
+        <span class="font-serif font-bold text-obsidian">Tula Shringar &mdash; Official Studio Invoice</span>
+        <div class="flex items-center gap-2">
+          <button id="printInvoiceBtn" type="button" class="px-4 py-1.5 rounded-full bg-obsidian text-white text-xs font-bold shadow">
+            Print / Save PDF
+          </button>
+          <button id="closeInvoiceModalBtn" type="button" class="w-8 h-8 rounded-full bg-white border border-gold/40 text-charcoal font-bold">
+            &times;
+          </button>
+        </div>
+      </div>
+      <div id="printableInvoiceArea" class="p-8 space-y-6 text-charcoal"></div>
+    </div>
+  </div>
+
+  <!-- Cost & Profit Password Modal -->
+  <div id="costPasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-gold/60 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold text-obsidian">Unlock Cost &amp; Profit View</h3>
+        <button id="closeCostModalBtn" type="button" class="text-xl font-bold text-charcoal/70 hover:text-obsidian">&times;</button>
+      </div>
+      <p class="text-xs text-charcoal/70">Enter your restricted Cost Password to view purchase costs and profit margins (default: <code>1234</code>).</p>
+      <form id="costModalForm" class="space-y-3">
+        <input id="costModalPwdInput" type="password" required placeholder="Enter Cost Password" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm text-center" />
+        <div id="costModalErr" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2 text-center"></div>
+        <button type="submit" class="w-full py-2.5 rounded-full bg-obsidian hover:bg-obsidian-soft text-white text-xs font-bold shadow">
+          Unlock Restricted View
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="adminToast" class="fixed bottom-5 right-5 z-50 hidden px-5 py-3 rounded-2xl shadow-xl text-sm font-medium no-print"></div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

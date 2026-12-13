@@ -1,0 +1,41 @@
+Build a complete, production-ready, full-stack omnichannel jewelry e-commerce and offline home-boutique POS web application for the brand "Tula Shringar" (owned by Tejal Patel).
+
+### 1. DESIGN SYSTEM & 3D VISUAL EXPERIENCE
+- **Brand Aesthetic:** Luxury Indian Heritage meets Modern Minimalism. Color palette: Deep Royal Maroon (`#7A1C1C`), Antique Gold (`#D4AF37`), Warm Ivory (`#FAF7F2`), and Charcoal (`#2C2420`). Typography: Playfair Display (headings) and Plus Jakarta Sans / Inter (body).
+- **3D Elements & Interactive Showcase:**
+  - Integrate Google's `<model-viewer>` web component and Three.js.
+  - **Hero Section:** Include an interactive floating 3D jewelry centerpiece (use a publicly hosted sample `.glb` ring/jewelry model from Khronos/Google model-viewer assets as default placeholder so it renders immediately) with auto-rotate, camera controls, and metallic environment lighting.
+  - **Product Cards & Detail Page:** Every jewelry item must support a `.glb`/`.gltf` 3D model view toggle ("View in 3D") alongside standard high-res photos. If a product only has a 2D image uploaded, automatically render an interactive 3D CSS perspective tilt-and-zoom showcase so every product feels three-dimensional.
+  - Include subtle 3D floating gold particle/gem accents in the hero banner without slowing down page performance.
+
+### 2. TECH STACK & ARCHITECTURE
+- **Backend:** Python (FastAPI) or Node.js (Express) with a clean REST API.
+- **Database:** SQLite (`tula_shringar.db`) with proper relational tables so the app runs out-of-the-box with zero external setup, seeded with 6 realistic sample jewelry items (Necklace sets, Jhumkas, Kundan Bangles, Bridal Choker, Nose Ring, Anklets) with prices in INR (₹) and stock quantities.
+- **Frontend:** Clean, responsive HTML5, Tailwind CSS, and modular JavaScript.
+- **File Uploads:** Local `/uploads` directory serving product photos and `.glb` 3D files.
+
+### 3. COMPLETE OMNICHANNEL BUSINESS LOGIC (ONLINE + OFFLINE)
+Implement a unified inventory engine where Online Sales and Offline Home-Boutique Sales share the exact same real-time stock database:
+
+1. **Customer Storefront (Online):**
+   - Filterable catalog by Category (Necklaces, Earrings, Bangles, Rings, Bridal Sets), Price Range, and Availability (In Stock / Made to Order).
+   - Product Detail Modal/Page with 3D Interactive Viewer, weight/material specs, price breakdown, and "Add to Cart".
+   - Cart & Online Checkout: Collects Customer Name, Phone, Shipping Address, Payment Method (UPI / Card / Cash on Delivery). Placing an order automatically validates stock, deducts inventory, generates an Order ID (`TS-ONL-XXXX`), and provides a "Confirm via WhatsApp" summary button.
+   - **Home Boutique Appointment / Video Call Booking:** Customers can select up to 3 jewelry items and book a date/time slot to visit Tejal's home studio or view them on a live video call.
+
+2. **Tejal's Admin & Home POS Dashboard (`/admin` - protected by a simple configurable PIN/Password, default `1234`):**
+   - **Dashboard KPIs:** Total Online Revenue, Total Offline (Home) Revenue, Total Orders, Low Stock Alerts (`stock <= 2`), and Upcoming Home Appointments.
+   - **Inventory & 3D Catalog Manager:**
+     - Add New Jewelry form: Title, SKU, Category, Description, Material/Purity, Weight (grams), Selling Price (₹), Discounted Price (₹), Stock Quantity, Main Photo upload, and 3D Model (`.glb`) file upload.
+     - Edit price/stock inline or delete items.
+   - **Offline Home Sale (Quick POS Billing):**
+     - Designed for when customers visit Tejal's home to buy directly.
+     - Search/select products from live inventory -> Add to POS Bill -> Apply custom negotiation/festival discount (₹ or %) -> Enter Walk-in Customer Name & Phone -> Select Payment Mode (Cash, UPI, Card) -> Click "Complete Offline Sale".
+     - Immediately deducts stock from the online website (preventing double-selling) and generates a clean, printable invoice (`TS-OFF-XXXX`) with "Tula Shringar" branding.
+   - **Unified Order & Appointment Ledger:** View both Online and Offline orders in one filterable table, update order status (Pending, Packed, Shipped, Delivered, Completed), and manage Home Visit appointments.
+
+### 4. EXECUTION & VERIFICATION STEPS
+1. First, generate `implementation_plan.md` outlining the directory structure, database schema, and API endpoints, then proceed to build the complete application.
+2. Ensure all frontend views, 3D viewers, file uploads, online checkout, and offline POS billing work seamlessly without placeholder dead links.
+3. Write automated tests verifying: (a) adding a product with stock=1, (b) selling it via Offline POS, and (c) confirming the Online Storefront immediately marks it "Out of Stock" and blocks online purchase.
+4. Start the local server, open the application in the integrated browser to verify UI rendering and 3D model loading, and provide a clear `README.md` explaining how to run the site and deploy it to production.
